@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kamal Yadav — Video Editor, Long-Form YouTube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --void:#0E0E10;
+    --panel:#19191D;
+    --panel-2:#1F1F24;
+    --bone:#F2F0EA;
+    --amber:#FFB400;
+    --magenta:#FF3B6F;
+    --green:#3DDC84;
+    --steel:#8A8A92;
+    --line:#2B2B31;
+    --maxw:1100px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--void);
+    color:var(--bone);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  a{color:inherit;}
+
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px;}
+
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  h1,h2,h3{font-family:'Archivo Black',sans-serif; font-weight:400; letter-spacing:-0.01em;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(14,14,16,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .nav-name{font-family:'Archivo Black',sans-serif; font-size:16px;}
+  .nav-name span{color:var(--amber);}
+  .nav-links{display:flex; gap:28px; font-size:13px; list-style:none;}
+  .nav-links a{
+    text-decoration:none; color:var(--steel); text-transform:uppercase;
+    letter-spacing:0.06em; font-weight:600; font-size:11px;
+    transition:color 0.2s ease;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--bone);}
+  .nav-cta{
+    background:var(--amber); color:var(--void); font-weight:700; font-size:12px;
+    text-decoration:none; padding:9px 16px; border-radius:3px; letter-spacing:0.02em;
+  }
+  @media (max-width:720px){ .nav-links{display:none;} }
+
+  /* ---------- HERO: SPLIT SCREEN ---------- */
+  .hero{
+    position:relative;
+    min-height:88vh;
+    display:flex;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero-panel{
+    flex:1;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding:24px;
+    position:relative;
+    min-height:520px;
+  }
+  .panel-meme{
+    background:
+      linear-gradient(180deg, rgba(14,14,16,0.1) 0%, rgba(14,14,16,0.85) 75%),
+      repeating-linear-gradient(135deg, #1c1408 0px, #1c1408 2px, #15110a 2px, #15110a 40px);
+    border-right:1px solid var(--line);
+  }
+  .panel-react{
+    background:
+      linear-gradient(180deg, rgba(14,14,16,0.1) 0%, rgba(14,14,16,0.85) 75%),
+      repeating-linear-gradient(135deg, #1c0a12 0px, #1c0a12 2px, #150a0e 2px, #150a0e 40px);
+  }
+  .panel-tag{
+    display:flex; align-items:center; gap:8px;
+    font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--steel); margin-bottom:10px;
+  }
+  .rec-dot{
+    width:7px; height:7px; border-radius:50%;
+    animation:blink 1.4s infinite ease-in-out;
+  }
+  .panel-meme .rec-dot{background:var(--amber);}
+  .panel-react .rec-dot{background:var(--magenta);}
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+  .panel-meta{font-size:11px; color:var(--steel);}
+
+  .hero-center{
+    position:absolute; top:0; left:0; right:0; bottom:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; pointer-events:none; padding:0 16px;
+  }
+  .seam{
+    position:absolute; top:0; bottom:0; left:50%; width:1px;
+    background:var(--line); transform:translateX(-0.5px);
+  }
+  .hero-name{
+    font-size:clamp(40px,8vw,84px);
+    line-height:0.96;
+    text-shadow:0 6px 40px rgba(0,0,0,0.6);
+  }
+  .hero-name .first{color:var(--amber);}
+  .hero-name .last{color:var(--magenta);}
+  .hero-role{
+    margin-top:18px; font-size:clamp(14px,2vw,18px);
+    color:var(--bone); font-weight:500; max-width:520px;
+  }
+  .hero-sub{
+    margin-top:10px; font-size:13px; color:var(--steel);
+  }
+  .hero-cta{
+    margin-top:28px; display:flex; gap:12px; pointer-events:auto; flex-wrap:wrap; justify-content:center;
+  }
+  .btn{
+    text-decoration:none; padding:12px 22px; border-radius:3px;
+    font-weight:700; font-size:13px; letter-spacing:0.01em;
+    transition:transform 0.15s ease, opacity 0.15s ease;
+    display:inline-block;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--bone); color:var(--void);}
+  .btn-ghost{border:1px solid var(--line); color:var(--bone);}
+
+  /* ---------- TIMELINE DIVIDER ---------- */
+  .timeline-divider{
+    border-bottom:1px solid var(--line);
+    background:var(--panel);
+    padding:14px 0;
+  }
+  .timeline-track{
+    max-width:var(--maxw); margin:0 auto; padding:0 28px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .timeline-track .tc{font-size:11px; color:var(--steel); white-space:nowrap;}
+  .timeline-track .label{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--bone); white-space:nowrap; font-weight:700;
+  }
+  .timeline-bar{
+    flex:1; height:4px; background:var(--line); border-radius:2px; position:relative; overflow:hidden;
+  }
+  .timeline-bar::after{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:38%;
+    background:linear-gradient(90deg, var(--amber), var(--magenta));
+    border-radius:2px;
+  }
+  .playhead{
+    width:0; height:0;
+    border-left:5px solid transparent; border-right:5px solid transparent;
+    border-top:7px solid var(--green);
+    margin-left:-5px;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:72px 0;}
+  .section-head{margin-bottom:36px;}
+  .eyebrow{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--green); font-weight:700; margin-bottom:10px;
+  }
+  .section-title{font-size:clamp(26px,4vw,38px); line-height:1.1;}
+
+  /* ABOUT */
+  .about-grid{
+    display:grid; grid-template-columns:1.3fr 1fr; gap:48px; align-items:start;
+  }
+  @media (max-width:760px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:#cfcfd4; font-size:15.5px; max-width:54ch;}
+  .about-text p + p{margin-top:14px;}
+  .stat-stack{display:flex; flex-direction:column; gap:14px;}
+  .stat-card{
+    border:1px solid var(--line); background:var(--panel);
+    border-radius:6px; padding:18px 20px;
+  }
+  .stat-num{font-family:'Archivo Black',sans-serif; font-size:30px; color:var(--amber);}
+  .stat-card:nth-child(2) .stat-num{color:var(--magenta);}
+  .stat-card:nth-child(3) .stat-num{color:var(--green);}
+  .stat-label{font-size:12.5px; color:var(--steel); margin-top:4px;}
+
+  /* SPECIALTY: SPLIT-SCREEN BREAKDOWN */
+  .specialty-box{
+    border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--panel);
+  }
+  .specialty-intro{padding:28px 28px 0 28px; color:#cfcfd4; font-size:15px; max-width:62ch;}
+  .track-stack{padding:24px 28px 28px 28px; display:flex; flex-direction:column; gap:10px;}
+  .track{
+    display:grid; grid-template-columns:120px 1fr; gap:14px; align-items:center;
+    background:var(--panel-2); border:1px solid var(--line); border-radius:5px; padding:12px 16px;
+  }
+  @media (max-width:600px){ .track{grid-template-columns:1fr;} }
+  .track-label{font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--steel); font-weight:700;}
+  .track-1 .track-label{color:var(--amber);}
+  .track-2 .track-label{color:var(--magenta);}
+  .track-bar{
+    height:22px; border-radius:3px; position:relative;
+    background:repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 26px);
+    display:flex; align-items:center;
+  }
+  .clip{
+    height:16px; border-radius:3px; position:absolute;
+  }
+  .track-1 .clip{background:linear-gradient(90deg, #4a3408, #FFB400); }
+  .track-2 .clip{background:linear-gradient(90deg, #4a0820, #FF3B6F); }
+  .marker{
+    position:absolute; top:-4px; width:2px; height:30px; background:var(--green);
+  }
+  .marker::after{
+    content:attr(data-label); position:absolute; top:-18px; left:50%; transform:translateX(-50%);
+    font-size:9px; font-family:'JetBrains Mono',monospace; color:var(--green); white-space:nowrap;
+  }
+  .track-note{font-size:13px; color:var(--steel); margin-top:18px; max-width:60ch;}
+
+  /* SKILLS */
+  .skills-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:760px){ .skills-grid{grid-template-columns:1fr;} }
+  .tool-card{
+    border:1px solid var(--line); background:var(--panel); border-radius:6px; padding:20px;
+  }
+  .tool-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .tool-name{font-weight:700; font-size:15px;}
+  .tool-status{
+    font-size:10px; text-transform:uppercase; letter-spacing:0.06em; font-weight:700;
+    padding:3px 8px; border-radius:20px;
+  }
+  .status-daily{background:rgba(61,220,132,0.12); color:var(--green);}
+  .status-progress{background:rgba(255,180,0,0.12); color:var(--amber);}
+  .tool-desc{font-size:13px; color:var(--steel);}
+  .craft-row{
+    margin-top:28px; display:flex; flex-wrap:wrap; gap:9px;
+  }
+  .craft-chip{
+    border:1px solid var(--line); border-radius:20px; padding:7px 14px;
+    font-size:12.5px; color:#cfcfd4;
+  }
+
+  /* PORTFOLIO */
+  .video-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
+  }
+  @media (max-width:760px){ .video-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:520px){ .video-grid{grid-template-columns:1fr;} }
+  .video-card{
+    border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--panel);
+    text-decoration:none; display:block;
+  }
+  .video-thumb{
+    aspect-ratio:16/9; position:relative;
+    background:linear-gradient(135deg, #1c1408 0%, #1c0a12 100%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .play-btn{
+    width:46px; height:46px; border-radius:50%;
+    background:rgba(242,240,234,0.08); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .play-btn::after{
+    content:''; width:0; height:0; margin-left:3px;
+    border-top:8px solid transparent; border-bottom:8px solid transparent;
+    border-left:13px solid var(--bone);
+  }
+  .video-tc{
+    position:absolute; bottom:8px; right:8px; font-size:10px;
+    background:rgba(14,14,16,0.8); padding:2px 6px; border-radius:3px; color:var(--bone);
+  }
+  .video-info{padding:13px 14px;}
+  .video-title{font-size:13.5px; font-weight:600;}
+  .video-sub{font-size:11.5px; color:var(--steel); margin-top:3px;}
+  .placeholder-note{
+    margin-top:20px; padding:14px 18px; border:1px dashed var(--line); border-radius:6px;
+    font-size:12.5px; color:var(--steel);
+  }
+  .placeholder-note code{color:var(--amber); font-family:'JetBrains Mono',monospace;}
+
+  /* PROCESS */
+  .process-list{border-left:2px solid var(--line); padding-left:0; margin-left:8px;}
+  .proc-step{
+    display:grid; grid-template-columns:70px 1fr; gap:18px;
+    padding:16px 0 16px 22px; position:relative; border-bottom:1px solid var(--line);
+  }
+  .proc-step:last-child{border-bottom:none;}
+  .proc-step::before{
+    content:''; position:absolute; left:-7px; top:22px; width:12px; height:12px;
+    border-radius:50%; background:var(--void); border:2px solid var(--amber);
+  }
+  @media (max-width:560px){ .proc-step{grid-template-columns:1fr;} }
+  .proc-tc{color:var(--steel); font-size:12px;}
+  .proc-title{font-weight:700; font-size:15px; margin-bottom:3px;}
+  .proc-desc{font-size:13px; color:var(--steel);}
+
+  /* CONTACT */
+  .contact-box{
+    border:1px solid var(--line); border-radius:8px; padding:40px;
+    background:linear-gradient(135deg, rgba(255,180,0,0.06), rgba(255,59,111,0.06));
+    text-align:center;
+  }
+  .contact-title{font-size:clamp(24px,4vw,34px); margin-bottom:12px;}
+  .contact-sub{color:var(--steel); font-size:14px; max-width:48ch; margin:0 auto 26px auto;}
+  .contact-links{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .contact-pill{
+    border:1px solid var(--line); border-radius:30px; padding:10px 18px;
+    font-size:13px; text-decoration:none; color:var(--bone); display:flex; align-items:center; gap:8px;
+  }
+  .contact-pill:hover{border-color:var(--amber);}
+
+  footer{
+    border-top:1px solid var(--line); padding:26px 0; text-align:center;
+    font-size:12px; color:var(--steel);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="nav-name">KAMAL<span>.</span>YADAV</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#specialty">Specialty</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="nav-cta" href="#contact">Hire Me</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-panel panel-meme">
+    <div class="panel-tag mono"><span class="rec-dot"></span>TRACK 01 — MEME</div>
+    <div class="panel-meta mono">00:12:48</div>
+  </div>
+  <div class="hero-panel panel-react">
+    <div class="panel-tag mono"><span class="rec-dot"></span>TRACK 02 — REACTION</div>
+    <div class="panel-meta mono">00:12:48</div>
+  </div>
+  <div class="seam"></div>
+  <div class="hero-center">
+    <h1 class="hero-name"><span class="first">KAMAL</span> <span class="last">YADAV</span></h1>
+    <p class="hero-role">Video editor for long-form YouTube — meme review &amp; reaction content. 80+ episodes cut, synced, and shipped for one channel.</p>
+    <p class="hero-sub mono">DaVinci Resolve · Premiere Pro   · After Effects  </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#contact">Start a project</a>
+      <a class="btn btn-ghost" href="#work">See the work</a>
+    </div>
+  </div>
+</header>
+
+<div class="timeline-divider">
+  <div class="timeline-track">
+    <span class="tc mono">00:00</span>
+    <span class="label">About</span>
+    <div class="timeline-bar"></div>
+    <div class="playhead"></div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div class="about-text">
+      <div class="eyebrow">Who's editing</div>
+      <h2 class="section-title">Self-taught on DaVinci Resolve, Adobe premiere Pro and After Effects. Battle-tested on a real channel.</h2>
+      <p>I picked up editing on DaVinci Resolve and went straight into client work — cutting long-form meme review videos for a YouTube channel, episode after episode, for 80 videos and counting.</p>
+      <p>That's not tutorial practice. That's deadlines, a recurring client, and a format that lives or dies on timing. Right now I'm adding Premiere Pro and After Effects to the kit so I can take on bigger, more varied long-form work — but the instinct for pacing, sync, and comedic timing is already built from real episodes, not courses.</p>
+    </div>
+    <div class="stat-stack">
+      <div class="stat-card">
+        <div class="stat-num">80+</div>
+        <div class="stat-label">Long-form episodes edited for one ongoing client</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2-Track</div>
+        <div class="stat-label">Meme + reaction sync on every episode</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">DaVinci</div>
+        <div class="stat-label">Daily-driver edit suite, plus Premiere &amp; AE in progress</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="timeline-divider">
+  <div class="timeline-track">
+    <span class="tc mono">00:24</span>
+    <span class="label">Specialty</span>
+    <div class="timeline-bar"></div>
+    <div class="playhead"></div>
+  </div>
+</div>
+
+<section id="specialty">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The core skill</div>
+      <h2 class="section-title">The split-screen sync</h2>
+    </div>
+    <div class="specialty-box">
+      <p class="specialty-intro">Meme review only works if the reaction lands on the exact frame the joke does. That's the actual job: two windows, one timeline, zero drift. Here's roughly how every episode gets built:</p>
+      <div class="track-stack">
+        <div class="track track-1">
+          <div class="track-label mono">Meme Clip</div>
+          <div class="track-bar">
+            <div class="clip" style="left:6%; width:30%;"></div>
+            <div class="clip" style="left:42%; width:22%;"></div>
+            <div class="clip" style="left:70%; width:24%;"></div>
+            <div class="marker" data-label="punchline" style="left:42%;"></div>
+            <div class="marker" data-label="punchline" style="left:70%;"></div>
+          </div>
+        </div>
+        <div class="track track-2">
+          <div class="track-label mono">Reaction Cam</div>
+          <div class="track-bar">
+            <div class="clip" style="left:6%; width:88%;"></div>
+            <div class="marker" style="left:42%;"></div>
+            <div class="marker" style="left:70%;"></div>
+          </div>
+        </div>
+      </div>
+      <p class="track-note" style="padding:0 28px 28px 28px; margin-top:0;">In practice: lock the meme audio first, mark every punchline, then cut the reaction cam against those marks — not against the joke's runtime. A reaction that's a few frames late kills the laugh, so sync precision matters more than any transition or effect.</p>
+    </div>
+  </div>
+</section>
+
+<div class="timeline-divider">
+  <div class="timeline-track">
+    <span class="tc mono">00:51</span>
+    <span class="label">Skills &amp; Tools</span>
+    <div class="timeline-bar"></div>
+    <div class="playhead"></div>
+  </div>
+</div>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What I edit with</div>
+      <h2 class="section-title">Tools &amp; craft</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="tool-card">
+        <div class="tool-head">
+          <span class="tool-name">DaVinci Resolve</span>
+          <span class="tool-status status-daily">Daily driver</span>
+        </div>
+        <p class="tool-desc">Multicam sync, cut page for fast assembly, Fairlight for audio cleanup, basic color grading.</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-head">
+          <span class="tool-name">Premiere Pro</span>
+          <span class="tool-status status-daily">Daily driver</span>
+        </div>
+        <p class="tool-desc">Building fluency now for projects that need an Adobe pipeline or team handoff.</p>
+      </div>
+      <div class="tool-card">
+        <div class="tool-head">
+          <span class="tool-name">After Effects</span>
+          <span class="tool-status status-daily">Daily driver</span>
+        </div>
+        <p class="tool-desc">Meme-text animation, zoom punch-ins, lower thirds, screen-shake — adding motion graphics to the toolkit.</p>
+      </div>
+    </div>
+    <div class="craft-row">
+      <span class="craft-chip">Comedic timing</span>
+      <span class="craft-chip">Multicam sync</span>
+      <span class="craft-chip">Jump-cut pacing</span>
+      <span class="craft-chip">Audio cleanup &amp; ducking</span>
+      <span class="craft-chip">Captions &amp; subtitles</span>
+      <span class="craft-chip">Pattern-interrupt editing</span>
+      <span class="craft-chip">Long-form structure (20–60+ min)</span>
+    </div>
+  </div>
+</section>
+
+<div class="timeline-divider">
+  <div class="timeline-track">
+    <span class="tc mono">01:10</span>
+    <span class="label">Selected Work</span>
+    <div class="timeline-bar"></div>
+    <div class="playhead"></div>
+  </div>
+</div>
+
+<section id="work">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Watch the cuts</div>
+      <h2 class="section-title">Selected episodes</h2>
+    </div>
+    <div class="video-grid">
+      <a class="video-card" href=" https://youtu.be/mLFl5LBupVw " target="_blank" rel="noopener">
+        <div class="video-thumb"><div class="play-btn"></div><span class="video-tc mono">EP 01</span></div>
+        <div class="video-info">
+          <div class="video-title">Tharun edits</div>
+         
+        </div>
+      </a>
+      <a class="video-card" href=" https://youtu.be/7hkbk3keazs " target="_blank" rel="noopener">
+        <div class="video-thumb"><div class="play-btn"></div><span class="video-tc mono">EP 02</span></div>
+        <div class="video-info">
+          <div class="video-title">RCB are IPL 2026 CHAMPIONS😍 RCB vs GT IPL FINAL 2026 MEMES Pt.2😂</div>
+          
+        </div>
+      </a>
+      <a class="video-card" href="https://youtu.be/n6y3ZBx1jH8 " target="_blank" rel="noopener">
+        <div class="video-thumb"><div class="play-btn"></div><span class="video-tc mono">EP 03</span></div>
+        <div class="video-info">
+          <div class="video-title">PANT vs LSG : RETAIN ya RELEASE ?😱 IPL 2026 MEMES😂</div>
+        
+        </div>
+      </a>
+      <a class="video-card" href="https://youtu.be/iUWRLeXkM8M " target="_blank" rel="noopener">
+        <div class="video-thumb"><div class="play-btn"></div><span class="video-tc mono">EP 04</span></div>
+        <div class="video-info">
+          <div class="video-title">IPL 2026 ALL TEAM PLAYING 11🔥</div>
+          
+        </div>
+      </a>
+      <a class="video-card" href="https://youtu.be/YKa9LpqKqWc " target="_blank" rel="noopener">
+        <div class="video-thumb"><div class="play-btn"></div><span class="video-tc mono">EP 05</span></div>
+        <div class="video-info">
+          <div class="video-title">IPL 2026: Which Mistake Destroyed Every Team’s Season?💔</div>
+       
+        </div>
+      </a>
+      <a class="video-card" href=" https://youtu.be/akh2pJkWhsg" target="_blank" rel="noopener">
+        <div class="video-thumb"><div class="play-btn"></div><span class="video-tc mono">EP 06</span></div>
+        <div class="video-info">
+          <div class="video-title"> Deadman says Meme Review — Episode</div>
+          
+        </div>
+      </a>
+    </div>
+    <div class="placeholder-note">
+       
+    </div>
+  </div>
+</section>
+
+<div class="timeline-divider">
+  <div class="timeline-track">
+    <span class="tc mono">01:32</span>
+    <span class="label">Process</span>
+    <div class="timeline-bar"></div>
+    <div class="playhead"></div>
+  </div>
+</div>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">How an episode gets built</div>
+      <h2 class="section-title">The edit pipeline</h2>
+    </div>
+    <div class="process-list">
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 01</div>
+        <div><div class="proc-title">Import &amp; organize</div><div class="proc-desc">Meme footage and reaction cam loaded onto separate tracks, bins labeled by segment.</div></div>
+      </div>
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 02</div>
+        <div><div class="proc-title">Sync the tracks</div><div class="proc-desc">Lock reaction cam audio to the meme audio using a clap, beep, or waveform match.</div></div>
+      </div>
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 03</div>
+        <div><div class="proc-title">Rough cut</div><div class="proc-desc">Lay down the full episode in order, trim dead air, mark every punchline.</div></div>
+      </div>
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 04</div>
+        <div><div class="proc-title">Split-screen pass</div><div class="proc-desc">Build the meme/reaction split, fine-tune so the reaction lands within a few frames of the joke.</div></div>
+      </div>
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 05</div>
+        <div><div class="proc-title">Pacing pass</div><div class="proc-desc">Cut for energy — trim slow reactions, tighten transitions, add jump cuts where needed.</div></div>
+      </div>
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 06</div>
+        <div><div class="proc-title">Color, audio, captions</div><div class="proc-desc">Even out exposure between sources, clean and duck audio, add captions.</div></div>
+      </div>
+      <div class="proc-step">
+        <div class="proc-tc mono">STEP 07</div>
+        <div><div class="proc-title">Export &amp; deliver</div><div class="proc-desc">Render to spec, deliver with timestamps for thumbnail/title selection.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="timeline-divider">
+  <div class="timeline-track">
+    <span class="tc mono">01:58</span>
+    <span class="label">Contact</span>
+    <div class="timeline-bar"></div>
+    <div class="playhead"></div>
+  </div>
+</div>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box">
+      <h2 class="contact-title">Got a channel that needs editing?</h2>
+      <p class="contact-sub">Long-form, meme review, reaction content, or general YouTube editing — send over a sample episode and I'll tell you exactly how I'd approach it.</p>
+      <div class="contact-links">
+        <a class="contact-pill" href="mailto:md8700939904@gmail.com">✉ md8700939904@gmail.com</a>
+        <a class="contact-pill" href="tel:+918851010030">☎ +91 88510 10030</a>
+        <a class="contact-pill" href="https://www.instagram.com/rkayedits/" target="_blank" rel="noopener">@rkayedits</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Kamal Yadav — Video Editor · Long-Form YouTube · Meme Review &amp; Reaction Specialist</div>
+</footer>
+
+</body>
+</html>
